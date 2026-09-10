@@ -10,12 +10,12 @@ import { formatLongDateTime } from "@/utils/string";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { Circle } from "react-native-animated-spinkit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -88,7 +88,7 @@ const PostScreen = () => {
           {!isLoading && post ? (
             <>
               <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.push(`/(user)/${post.author_id}`)} style={styles.header} activeOpacity={0.6}>
+                <TouchableOpacity onPress={() => router.navigate(`/(user)/${post.author_id}`)} style={styles.header} activeOpacity={0.6}>
                   <Avatar avatarUrl={author?.avatar_url ?? ""}></Avatar>
                   <Text style={styles.author} numberOfLines={1}>
                     {authorName}

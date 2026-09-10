@@ -5,6 +5,9 @@
 
 import { Platform } from "react-native";
 
+export const cardBoxShadow =
+  "0 0 0 0 rgba(0, 0, 0, 0.00), 0 0 0 0 rgba(0, 0, 0, 0.00), 0 1px 2px 0 rgba(0, 0, 0, 0.05)";
+
 export const Colors = {
   background: "#F7F7F7",
   darkBackground: "#e3e3e3",

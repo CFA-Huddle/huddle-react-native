@@ -24,6 +24,7 @@ interface TextFieldProps extends TextInputProps {
   containerStyle?: ViewStyle;
   textFieldStyle?: TextStyle;
   inBottomSheet?: boolean;
+  rightAccessory?: React.ReactNode;
 }
 
 const TextField: React.FC<TextFieldProps> = ({
@@ -34,6 +35,7 @@ const TextField: React.FC<TextFieldProps> = ({
   style,
   secureTextEntry,
   inBottomSheet = false,
+  rightAccessory,
   ...rest
 }) => {
   const [passwordHidden, setPasswordHidden] = useState(true);
@@ -69,6 +71,9 @@ const TextField: React.FC<TextFieldProps> = ({
           clearTextOnFocus={false}
           {...rest}
         />
+        {rightAccessory ? (
+          <View style={styles.rightAccessory}>{rightAccessory}</View>
+        ) : null}
         {secureTextEntry && (
           <Pressable
             style={styles.hidePasswordButton}
@@ -125,6 +130,9 @@ const styles = StyleSheet.create({
   },
   hidePasswordButton: {
     padding: 15,
+  },
+  rightAccessory: {
+    paddingRight: 16,
   },
 });
 

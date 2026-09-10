@@ -68,7 +68,7 @@ interface ButtonProps {
   iconSize?: number;
   iconLeft?: React.FC<SvgProps>;
   iconRight?: React.FC<SvgProps>;
-  onPress: () => void;
+  onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
@@ -109,22 +109,32 @@ const Button: React.FC<ButtonProps> = ({
   } = VARIANT_CONFIG[variant];
   const ContentWrapper = useGradient && !disabled ? GradientWrapper : View;
 
+  const content = (
+    <ContentWrapper style={[styles.content, contentStyle]}>
+      {IconLeft && <IconLeft color={contentColor} width={iconSize} height={iconSize} />}
+      <Text style={[styles.text, { color: contentColor }, textStyle]}>{text}</Text>
+      {IconRight && <IconRight color={contentColor} width={iconSize} height={iconSize} />}
+    </ContentWrapper>
+  );
+
+  const containerStyleCombined = [
+    styles.container,
+    disabled ? disabledStyle : containerStyle,
+    style,
+  ];
+
+  if (!onPress) {
+    return <View style={containerStyleCombined}>{content}</View>;
+  }
+
   return (
     <TouchableOpacity
       activeOpacity={activeOpacity}
       onPress={onPress}
       disabled={disabled}
-      style={[
-        styles.container,
-        disabled ? disabledStyle : containerStyle,
-        style,
-      ]}
+      style={containerStyleCombined}
     >
-      <ContentWrapper style={[styles.content, contentStyle]}>
-        {IconLeft && <IconLeft color={contentColor} width={iconSize} height={iconSize} />}
-        <Text style={[styles.text, { color: contentColor }, textStyle]}>{text}</Text>
-        {IconRight && <IconRight color={contentColor} width={iconSize} height={iconSize} />}
-      </ContentWrapper>
+      {content}
     </TouchableOpacity>
   );
 };

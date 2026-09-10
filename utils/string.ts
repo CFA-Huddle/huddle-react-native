@@ -9,18 +9,30 @@ export function isValidUrl(url: string): boolean {
   return urlRegex.test(url);
 }
 
-export function formatLongDateTime(dateInput: string | Date): string {
+export function formatShortDate(date: Date): string {
+  const year = String(date.getFullYear()).slice(-2);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function formatLongDate(dateInput: string | Date): string {
   const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
 
-  // Basic check for invalid date strings
   if (isNaN(date.getTime())) return "Invalid Date";
 
-  const datePart = new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
   }).format(date);
+}
+
+export function formatLongDateTime(dateInput: string | Date): string {
+  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+
+  if (isNaN(date.getTime())) return "Invalid Date";
 
   const timePart = new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
@@ -30,7 +42,7 @@ export function formatLongDateTime(dateInput: string | Date): string {
     .format(date)
     .toLowerCase();
 
-  return `${datePart} at ${timePart}`;
+  return `${formatLongDate(date)} at ${timePart}`;
 }
 
 export function removeUrlProtocol(url: string): string {

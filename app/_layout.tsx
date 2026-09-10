@@ -2,16 +2,18 @@ import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
 import "react-native-reanimated";
 
+import { userService } from "@/api/services/userService";
 import { CustomFonts } from "@/constants/theme";
 import { AuthProvider, useAuthContext } from "@/context/AuthContext";
+import { LocationProvider, useLocationContext } from "@/context/LocationContext";
+import { locationUsersQueryKey } from "@/hooks/useLocationUsers";
 import { asyncStoragePersister, queryClient } from "@/queryClient";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Amplify } from "aws-amplify";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { LocationProvider } from "@/context/LocationContext";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import * as Notifications from "expo-notifications";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -39,14 +41,41 @@ SplashScreen.preventAutoHideAsync();
 const InitialLayout = () => {
   const [fontsLoaded] = useFonts(CustomFonts);
   const { isCheckingAuth, isLoggedIn } = useAuthContext();
+  const { selectedLocation, isLocationReady } = useLocationContext();
+  const [isAppReady, setIsAppReady] = useState(false);
 
   useEffect(() => {
-    if (fontsLoaded && !isCheckingAuth) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded, isCheckingAuth]);
+    if (isAppReady) return;
+    if (!fontsLoaded || isCheckingAuth) return;
+    if (isLoggedIn && !isLocationReady) return;
 
-  if (!fontsLoaded || isCheckingAuth) {
+    let cancelled = false;
+
+    const prepare = async () => {
+      if (isLoggedIn && selectedLocation) {
+        await Promise.allSettled([
+          queryClient.prefetchQuery({
+            queryKey: locationUsersQueryKey(selectedLocation),
+            queryFn: () => userService.getUsersByLocationId(selectedLocation),
+            staleTime: 1000 * 60 * 10,
+          }),
+        ]);
+      }
+
+      if (!cancelled) {
+        setIsAppReady(true);
+        await SplashScreen.hideAsync();
+      }
+    };
+
+    prepare();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fontsLoaded, isCheckingAuth, isLoggedIn, isLocationReady, selectedLocation, isAppReady]);
+
+  if (!isAppReady) {
     return null;
   }
 

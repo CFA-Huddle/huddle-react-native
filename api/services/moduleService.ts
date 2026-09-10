@@ -6,6 +6,7 @@ import {
   Module,
   Task,
   UpdateModuleRequest,
+  UpdateTaskRequest,
 } from "@/types/Modules";
 
 export const moduleService = {
@@ -43,6 +44,18 @@ export const moduleService = {
   ): Promise<Task> => {
     const response = await apiClient.post<Task>(
       `/locations/${locationId}/training-modules/${moduleId}/tasks`,
+      payload,
+    );
+    return response.data;
+  },
+  updateTask: async (
+    locationId: string,
+    moduleId: string,
+    taskId: string,
+    payload: UpdateTaskRequest,
+  ): Promise<Task> => {
+    const response = await apiClient.patch<Task>(
+      `/locations/${locationId}/training-modules/${moduleId}/tasks/${taskId}`,
       payload,
     );
     return response.data;

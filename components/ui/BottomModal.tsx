@@ -1,7 +1,13 @@
 import Button from "@/components/ui/Button";
 import CloseButton from "@/components/ui/CloseButton";
 import { Apercu, Colors } from "@/constants/theme";
-import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
+import {
+  BottomSheetBackdrop,
+  BottomSheetBackdropProps,
+  BottomSheetModal,
+  BottomSheetView,
+} from "@gorhom/bottom-sheet";
+import { useCallback } from "react";
 import { StyleSheet, Text } from "react-native";
 
 interface BottomModalProps {
@@ -38,6 +44,20 @@ export default function BottomModal({
     }
     onSave?.();
   };
+
+  const renderBackdrop = useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        {...props}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+        opacity={0.4}
+        pressBehavior="close"
+      />
+    ),
+    [],
+  );
+
   return (
     <BottomSheetModal
       ref={ref}
@@ -48,6 +68,7 @@ export default function BottomModal({
       android_keyboardInputMode="adjustResize"
       enableBlurKeyboardOnGesture
       handleIndicatorStyle={styles.handleIndicator}
+      backdropComponent={renderBackdrop}
       style={styles.modal}
     >
       <BottomSheetView style={styles.container}>

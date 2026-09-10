@@ -2,14 +2,17 @@ import BottomModal from "@/components/ui/BottomModal";
 import TextField from "@/components/ui/TextField";
 import { isValidUrl } from "@/utils/string";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import React from "react";
+import React, { useLayoutEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Keyboard, StyleSheet, View } from "react-native";
 
 interface AddItemModalProps {
   ref: React.RefObject<BottomSheetModal>;
   isSubmitting?: boolean;
-  onSubmit: (item: { name: string; link_url?: string }) => void;
+  headerText?: string;
+  initialValues?: { name?: string; link_url?: string };
+  onSubmit: (item: { name: string; link_url: string }) => void;
+  onDismiss?: () => void;
 }
 
 interface FormValues {
@@ -19,16 +22,26 @@ interface FormValues {
 export default function AddItemModal({
   ref,
   isSubmitting = false,
+  headerText = "Add Item",
+  initialValues,
   onSubmit,
+  onDismiss,
 }: AddItemModalProps) {
   const { control, handleSubmit, reset, clearErrors } = useForm<FormValues>({
     defaultValues: {
-      name: "",
-      link_url: "",
+      name: initialValues?.name ?? "",
+      link_url: initialValues?.link_url ?? "",
     },
     mode: "onSubmit",
     reValidateMode: "onSubmit",
   });
+
+  useLayoutEffect(() => {
+    reset({
+      name: initialValues?.name ?? "",
+      link_url: initialValues?.link_url ?? "",
+    });
+  }, [initialValues?.name, initialValues?.link_url, reset]);
 
   const handleSave = (data: FormValues) => {
     if (isSubmitting) return;
@@ -39,12 +52,16 @@ export default function AddItemModal({
 
     onSubmit({
       name: trimmedName,
-      ...(trimmedUrl ? { link_url: trimmedUrl } : {}),
+      link_url: trimmedUrl,
     });
   };
 
   const handleClose = () => {
-    reset();
+    reset({
+      name: initialValues?.name ?? "",
+      link_url: initialValues?.link_url ?? "",
+    });
+    onDismiss?.();
   };
 
   return (
@@ -54,7 +71,7 @@ export default function AddItemModal({
       render={({ field: { value: currentName } }) => (
         <BottomModal
           ref={ref}
-          headerText="Add Item"
+          headerText={headerText}
           closeButtonText="Submit"
           onSave={handleSubmit(handleSave)}
           onClose={handleClose}

@@ -5,15 +5,15 @@ import { Apercu, Colors } from "@/constants/theme";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { useEffect, useMemo, useState } from "react";
 import {
-    Dimensions,
-    Keyboard,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Dimensions,
+  Keyboard,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 
 const WINDOW = Dimensions.get("window");
@@ -29,6 +29,7 @@ interface ComboboxProps {
   placeholder?: string;
   inBottomSheet?: boolean;
   allowCreate?: boolean;
+  emptyText?: string;
 }
 
 export default function Combobox({
@@ -38,6 +39,7 @@ export default function Combobox({
   placeholder = "Select...",
   inBottomSheet = false,
   allowCreate = true,
+  emptyText = "No groups found",
 }: ComboboxProps) {
   const [open, setOpen] = useState(false);
   const Input = inBottomSheet ? BottomSheetTextInput : TextInput;
@@ -96,11 +98,11 @@ export default function Combobox({
           bounces={false}
           style={styles.list}
         >
-          {filtered.map((option) => {
+          {filtered.map((option, index) => {
             const selected = option.toLowerCase() === query.toLowerCase();
             return (
               <Pressable
-                key={option}
+                key={`${option}-${index}`}
                 onPress={() => commit(option)}
                 style={({ pressed }) => [
                   styles.option,
@@ -143,7 +145,7 @@ export default function Combobox({
           )}
           {filtered.length === 0 && !canCreate && (
             <View style={styles.option}>
-              <Text style={styles.emptyText}>No groups found</Text>
+              <Text style={styles.emptyText}>{emptyText}</Text>
             </View>
           )}
         </ScrollView>

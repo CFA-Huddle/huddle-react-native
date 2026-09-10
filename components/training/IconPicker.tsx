@@ -1,4 +1,5 @@
 import ModuleIcon from "@/components/training/ModuleIcon";
+import ScrollFade from "@/components/ui/ScrollFade";
 import {
   getModuleIconLabel,
   MODULE_ICON_CATEGORIES,
@@ -78,44 +79,46 @@ export default function IconPicker({
   }
 
   return (
-    <SectionList
-      style={styles.list}
-      sections={sections}
-      extraData={`${columns}-${cellSize}-${selectedIcon}`}
-      contentContainerStyle={styles.listContent}
-      keyExtractor={(item, index) => `${item.join("|")}-${index}`}
-      stickySectionHeadersEnabled={false}
-      initialNumToRender={6}
-      windowSize={8}
-      renderSectionHeader={({ section: { title } }) => (
-        <Text style={[styles.sectionHeader, TextStyles.label]}>{title}</Text>
-      )}
-      renderItem={({ item }) => (
-        <View style={styles.row}>
-          {item.map((icon) => {
-            const selected = selectedIcon === icon;
-            return (
-              <TouchableOpacity
-                key={icon}
-                style={[
-                  styles.cell,
-                  { width: cellSize },
-                  selected && styles.cellSelected,
-                ]}
-                onPress={() => handleSelect(icon)}
-                activeOpacity={1}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                accessibilityLabel={getModuleIconLabel(icon)}
-              >
-                <ModuleIcon icon={icon} size={ICON_SIZE} />
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      )}
-      ItemSeparatorComponent={() => <View style={{ height: ICON_GAP }} />}
-    />
+    <ScrollFade color={Colors.card} height={10}>
+      <SectionList
+        style={styles.list}
+        sections={sections}
+        extraData={`${columns}-${cellSize}-${selectedIcon}`}
+        contentContainerStyle={styles.listContent}
+        keyExtractor={(item, index) => `${item.join("|")}-${index}`}
+        stickySectionHeadersEnabled={false}
+        initialNumToRender={6}
+        windowSize={8}
+        renderSectionHeader={({ section: { title } }) => (
+          <Text style={[styles.sectionHeader, TextStyles.label]}>{title}</Text>
+        )}
+        renderItem={({ item }) => (
+          <View style={styles.row}>
+            {item.map((icon) => {
+              const selected = selectedIcon === icon;
+              return (
+                <TouchableOpacity
+                  key={icon}
+                  style={[
+                    styles.cell,
+                    { width: cellSize },
+                    selected && styles.cellSelected,
+                  ]}
+                  onPress={() => handleSelect(icon)}
+                  activeOpacity={1}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={getModuleIconLabel(icon)}
+                >
+                  <ModuleIcon icon={icon} size={ICON_SIZE} />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
+        ItemSeparatorComponent={() => <View style={{ height: ICON_GAP }} />}
+      />
+    </ScrollFade>
   );
 }
 

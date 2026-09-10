@@ -125,7 +125,7 @@ const LoadedPostCard: React.FC<LoadedPostCardProps> = ({
       >
         <Card style={styles.card}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => router.push(`/(user)/${authorId}`)} style={styles.header} activeOpacity={0.6}>
+            <TouchableOpacity onPress={() => router.navigate(`/(user)/${authorId}`)} style={styles.header} activeOpacity={0.6}>
               <Avatar avatarUrl={avatarUrl}></Avatar>
               <Text style={styles.author} numberOfLines={1}>
                 {authorName}

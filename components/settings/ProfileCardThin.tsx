@@ -1,5 +1,6 @@
 import Avatar from "@/components/shared/Avatar";
 import Card from "@/components/ui/Card";
+import ProgressIndicator from "@/components/ui/ProgressIndicator";
 import { Colors, TextStyles } from "@/constants/theme";
 import React from "react";
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
@@ -8,8 +9,9 @@ interface ProfileCardProps {
   name: string;
   isYourself: boolean;
   avatarUrl?: string;
-  locations: string[];
-  role: string;
+  locations?: string[];
+  role?: string;
+  progress?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -17,8 +19,8 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
   name,
   isYourself,
   avatarUrl,
-  locations,
   role,
+  progress,
   style,
 }) => {
   return (
@@ -30,8 +32,9 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
             {name}
             {isYourself && <Text style={styles.yourself}> (You)</Text>}
           </Text>
-          <Text style={styles.role}>{role}</Text>
+          {role && <Text style={styles.role}>{role}</Text>}
         </View>
+        {progress != null && <ProgressIndicator progress={progress} />}
       </View>
     </Card>
   );
@@ -46,12 +49,14 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   nameContainer: {
+    flex: 1,
     gap: 2,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    paddingRight: 5
   },
   footer: {
     gap: 4,

@@ -2,8 +2,8 @@ import ChecklistIcon from "@/assets/icons/checklist.svg";
 import ModuleIcon from "@/assets/icons/module.svg";
 import PeopleIcon from "@/assets/icons/people.svg";
 import Heading from "@/components/shared/Heading";
-import { Colors, TextStyles } from "@/constants/theme";
-import { router } from "expo-router";
+import { cardBoxShadow, Colors, TextStyles } from "@/constants/theme";
+import { Link } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -52,15 +52,14 @@ const TrainingScreen = () => {
         }}
       >
         {ITEMS.map(({ href, label, Icon }) => (
-          <TouchableOpacity
-            key={href}
-            style={[styles.gridItem, { width: tileSize }]}
-            onPress={() => router.push(href)}
-            activeOpacity={0.6}
-          >
-            <Icon width={46} height={46} color={Colors.accent} />
-            <Text style={styles.gridItemText}>{label}</Text>
-          </TouchableOpacity>
+          <Link href={href} key={href} style={[styles.gridItem, { width: tileSize }]} asChild>
+            <TouchableOpacity
+              activeOpacity={0.6}
+            >
+              <Icon width={46} height={46} color={Colors.accent} />
+              <Text style={styles.gridItemText}>{label}</Text>
+            </TouchableOpacity>
+          </Link>
         ))}
       </View>
     </View>
@@ -87,7 +86,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 30,
-    boxShadow: "0px 1px 2px 0px rgba(0, 0, 0, 0.05)",
+    boxShadow: cardBoxShadow,
   },
   gridItemText: {
     fontSize: TextStyles.subTitle.fontSize,

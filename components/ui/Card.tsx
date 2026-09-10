@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/theme";
+import { cardBoxShadow, Colors } from "@/constants/theme";
 import React, { ReactNode } from "react";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
@@ -15,11 +15,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.card,
     borderRadius: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    boxShadow: cardBoxShadow,
   },
 });
 

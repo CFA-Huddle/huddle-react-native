@@ -2,13 +2,13 @@ import CloseIcon from "@/assets/icons/close-outline.svg";
 import SearchIcon from "@/assets/icons/search.svg";
 import { Colors, TextStyles } from "@/constants/theme";
 import {
-    Pressable,
-    StyleProp,
-    StyleSheet,
-    TextInput,
-    TextInputProps,
-    View,
-    ViewStyle,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  TextInput,
+  TextInputProps,
+  View,
+  ViewStyle,
 } from "react-native";
 
 interface SearchBarProps extends Omit<TextInputProps, "style"> {
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    paddingHorizontal: 20,
+    paddingHorizontal: 10,
   },
   input: {
     paddingVertical: 10,

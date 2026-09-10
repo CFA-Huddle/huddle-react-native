@@ -2,12 +2,14 @@ import { userService } from "@/api/services/userService";
 import { useLocationContext } from "@/context/LocationContext";
 import { useQuery } from "@tanstack/react-query";
 
+export const locationUsersQueryKey = (locationId: string | null) =>
+  ["locationUsers", locationId] as const;
 
 export function useLocationUsers() {
   const { selectedLocation } = useLocationContext();
 
   return useQuery({
-    queryKey: ["locationUsers", selectedLocation],
+    queryKey: locationUsersQueryKey(selectedLocation),
     queryFn: () => {
       if (!selectedLocation) {
         return Promise.reject(new Error("No location selected"));
@@ -21,7 +23,7 @@ export function useLocationUsers() {
 
 export function useLocationUser(userId?: string) {
   const { selectedLocation } = useLocationContext();
-  const { data, isPending } = useLocationUsers(); 
+  const { data, isPending } = useLocationUsers();
 
   const user = data?.find((u) => u.id === userId);
 

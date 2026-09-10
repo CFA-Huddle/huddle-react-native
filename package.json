@@ -5,8 +5,8 @@
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "release": "node ./scripts/eas-release.js",
     "lint": "expo lint"
@@ -49,6 +49,8 @@
     "react-hook-form": "^7.75.0",
     "react-native": "0.86.3",
     "react-native-animated-spinkit": "^1.5.2",
+    "react-native-date-picker": "5.0.13",
+    "react-native-draggable-flatlist": "^4.0.3",
     "react-native-gesture-handler": "~2.32.0",
     "react-native-get-random-values": "~1.11.0",
     "react-native-keyboard-controller": "1.21.9",
@@ -68,5 +70,8 @@
     "react-native-svg-transformer": "^1.5.3",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "patchedDependencies": {
+    "react-native-date-picker@5.0.13": "patches/react-native-date-picker@5.0.13.patch"
+  }
 }

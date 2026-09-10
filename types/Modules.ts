@@ -18,10 +18,16 @@ export interface CreateTaskRequest {
   link_url?: string;
 }
 
+export interface UpdateTaskRequest {
+  name?: string;
+  link_url?: string;
+}
+
 export interface UpdateModuleRequest {
-  name: string;
-  group_name: string;
-  icon: string;
+  name?: string;
+  group_name?: string;
+  icon?: string;
+  tasks?: Task[];
 }
 
 export interface Task {
