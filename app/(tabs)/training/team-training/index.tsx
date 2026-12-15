@@ -87,7 +87,9 @@ const TeamTraining = () => {
           <RefreshControl
             progressViewOffset={insets.top}
             refreshing={isRefetching && !isLoading}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch();
+            }}
             colors={[Colors.muted]}
             tintColor={Colors.muted}
           />
