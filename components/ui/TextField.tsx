@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TextInputInstance,
   TextInputProps,
   TextStyle,
   View,
@@ -27,7 +28,7 @@ interface TextFieldProps extends TextInputProps {
   rightAccessory?: React.ReactNode;
 }
 
-const TextField: React.FC<TextFieldProps> = ({
+const TextField = React.forwardRef<TextInputInstance, TextFieldProps>(({
   label,
   error,
   containerStyle,
@@ -37,9 +38,15 @@ const TextField: React.FC<TextFieldProps> = ({
   inBottomSheet = false,
   rightAccessory,
   ...rest
-}) => {
+}, ref) => {
   const [passwordHidden, setPasswordHidden] = useState(true);
-  const Input = inBottomSheet ? BottomSheetTextInput : TextInput;
+  const inputProps = {
+    style: [styles.input, style],
+    placeholderTextColor: Colors.textMuted,
+    secureTextEntry: secureTextEntry ? passwordHidden : false,
+    clearTextOnFocus: false,
+    ...rest,
+  };
 
   const togglePasswordVisibility = () => {
     setPasswordHidden((prev) => !prev);
@@ -64,13 +71,11 @@ const TextField: React.FC<TextFieldProps> = ({
           animatedStyle,
         ]}
       >
-        <Input
-          style={[styles.input, style]}
-          placeholderTextColor={Colors.textMuted}
-          secureTextEntry={secureTextEntry ? passwordHidden : false}
-          clearTextOnFocus={false}
-          {...rest}
-        />
+        {inBottomSheet ? (
+          <BottomSheetTextInput {...inputProps} />
+        ) : (
+          <TextInput ref={ref} {...inputProps} />
+        )}
         {rightAccessory ? (
           <View style={styles.rightAccessory}>{rightAccessory}</View>
         ) : null}
@@ -91,7 +96,9 @@ const TextField: React.FC<TextFieldProps> = ({
       {error && <Text style={styles.errorText}>{error}</Text>}
     </View>
   );
-};
+});
+
+TextField.displayName = "TextField";
 
 const styles = StyleSheet.create({
   container: {

@@ -13,7 +13,7 @@ interface LoginNewPasswordCredentials {
 }
 
 export function useLogin() {
-  const { setIsLoggedIn, setUser } = useAuthContext();
+  const { setUser } = useAuthContext();
 
   return useMutation({
     mutationFn: ({ email, password }: LoginCredentials) =>
@@ -27,14 +27,13 @@ export function useLogin() {
         } catch {
           setUser(null);
         }
-        setIsLoggedIn(true);
       }
     },
   });
 }
 
 export function useLoginNewPassword() {
-  const { setIsLoggedIn, setUser } = useAuthContext();
+  const { setUser } = useAuthContext();
   return useMutation({
     mutationFn: ({ newPassword }: LoginNewPasswordCredentials) =>
       authService.loginNewPassword(newPassword),
@@ -46,7 +45,6 @@ export function useLoginNewPassword() {
       } catch {
         setUser(null);
       }
-      setIsLoggedIn(true);
     },
   });
 }

@@ -3,12 +3,17 @@ import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import TextField from "@/components/ui/TextField";
 import { Apercu, Colors } from "@/constants/theme";
+import { useAuthContext } from "@/context/AuthContext";
 import { useLoginNewPassword } from "@/hooks/useAuth";
+import {
+  enterAppAfterAutofillRelease,
+  releasePasswordAutofill,
+} from "@/utils/releasePasswordAutofill";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, TextInputInstance, View } from "react-native";
 
 type NewPasswordLoginFormValues = {
   newPassword: string;
@@ -17,8 +22,19 @@ type NewPasswordLoginFormValues = {
 
 const NewPasswordLoginForm = () => {
   const router = useRouter();
+  const { setIsLoggedIn } = useAuthContext();
   const { mutate: login, isPending } = useLoginNewPassword();
   const [error, setError] = useState("");
+  const [autofillEnabled, setAutofillEnabled] = useState(true);
+  const [shouldEnterApp, setShouldEnterApp] = useState(false);
+  const newPasswordRef = useRef<TextInputInstance>(null);
+  const repeatedPasswordRef = useRef<TextInputInstance>(null);
+
+  useEffect(() => {
+    if (!shouldEnterApp || autofillEnabled) return;
+    const timeout = enterAppAfterAutofillRelease(() => setIsLoggedIn(true));
+    return () => clearTimeout(timeout);
+  }, [autofillEnabled, setIsLoggedIn, shouldEnterApp]);
 
   const {
     control,
@@ -44,6 +60,12 @@ const NewPasswordLoginForm = () => {
       {
         onSuccess: () => {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          releasePasswordAutofill([
+            newPasswordRef.current,
+            repeatedPasswordRef.current,
+          ]);
+          setAutofillEnabled(false);
+          setShouldEnterApp(true);
         },
         onError: (error: Error) => {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -88,6 +110,7 @@ const NewPasswordLoginForm = () => {
             rules={{ required: "Password is required" }}
             render={({ field: { onChange, value } }) => (
               <TextField
+                ref={newPasswordRef}
                 label="New Password"
                 placeholder="Enter a new password"
                 value={value}
@@ -98,9 +121,9 @@ const NewPasswordLoginForm = () => {
                   }
                 }}
                 error={errors.newPassword?.message}
-                textContentType="password"
+                textContentType={autofillEnabled ? "newPassword" : "none"}
                 autoCorrect={false}
-                autoComplete="password"
+                autoComplete={autofillEnabled ? "password-new" : "off"}
                 secureTextEntry={true}
               />
             )}
@@ -115,6 +138,7 @@ const NewPasswordLoginForm = () => {
             }}
             render={({ field: { onChange, value } }) => (
               <TextField
+                ref={repeatedPasswordRef}
                 label="Confirm New Password"
                 placeholder="Re-enter your new password"
                 value={value}
@@ -125,9 +149,9 @@ const NewPasswordLoginForm = () => {
                   }
                 }}
                 error={errors.newPassword?.message}
-                textContentType="password"
+                textContentType={autofillEnabled ? "newPassword" : "none"}
                 autoCorrect={false}
-                autoComplete="password-new"
+                autoComplete={autofillEnabled ? "password-new" : "off"}
                 secureTextEntry={true}
               />
             )}
@@ -137,7 +161,9 @@ const NewPasswordLoginForm = () => {
           <Button
             text="Continue"
             disabled={!isDirty || isPending || !isValid}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => {
+              handleSubmit(onSubmit)();
+            }}
           />
           <Button text="Go Back" variant="secondary" onPress={handleGoBack} />
         </View>

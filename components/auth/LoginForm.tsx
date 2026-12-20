@@ -3,13 +3,18 @@ import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import TextField from "@/components/ui/TextField";
 import { Apercu, Colors } from "@/constants/theme";
+import { useAuthContext } from "@/context/AuthContext";
 import { useLogin } from "@/hooks/useAuth";
+import {
+  enterAppAfterAutofillRelease,
+  releasePasswordAutofill,
+} from "@/utils/releasePasswordAutofill";
 import { isValidEmail } from "@/utils/string";
 import * as Haptics from "expo-haptics";
-import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, TextInputInstance, View } from "react-native";
 
 type LoginFormValues = {
   email: string;
@@ -18,8 +23,32 @@ type LoginFormValues = {
 
 const LoginForm = () => {
   const router = useRouter();
+  const { setIsLoggedIn } = useAuthContext();
   const { mutate: login, isPending } = useLogin();
   const [error, setError] = useState("");
+  const [autofillEnabled, setAutofillEnabled] = useState(true);
+  const [shouldEnterApp, setShouldEnterApp] = useState(false);
+  const emailRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
+
+  const releaseAutofill = useCallback(() => {
+    releasePasswordAutofill([emailRef.current, passwordRef.current]);
+    setAutofillEnabled(false);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!shouldEnterApp) {
+        setAutofillEnabled(true);
+      }
+    }, [shouldEnterApp]),
+  );
+
+  useEffect(() => {
+    if (!shouldEnterApp || autofillEnabled) return;
+    const timeout = enterAppAfterAutofillRelease(() => setIsLoggedIn(true));
+    return () => clearTimeout(timeout);
+  }, [autofillEnabled, setIsLoggedIn, shouldEnterApp]);
 
   const {
     control,
@@ -40,10 +69,15 @@ const LoginForm = () => {
       {
         onSuccess: ({ nextStep }) => {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          releaseAutofill();
           if (
             nextStep.signInStep === "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED"
           ) {
             router.navigate("/new-password");
+            return;
+          }
+          if (nextStep.signInStep === "DONE") {
+            setShouldEnterApp(true);
           }
         },
         onError: (error: Error) => {
@@ -93,6 +127,7 @@ const LoginForm = () => {
             }}
             render={({ field: { onChange, value } }) => (
               <TextField
+                ref={emailRef}
                 label="Email Address"
                 placeholder="Enter your email"
                 value={value}
@@ -106,8 +141,8 @@ const LoginForm = () => {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                autoComplete="email"
-                textContentType="emailAddress"
+                autoComplete={autofillEnabled ? "email" : "off"}
+                textContentType={autofillEnabled ? "emailAddress" : "none"}
               />
             )}
           />
@@ -117,6 +152,7 @@ const LoginForm = () => {
             rules={{ required: "Password is required" }}
             render={({ field: { onChange, value } }) => (
               <TextField
+                ref={passwordRef}
                 label="Password"
                 placeholder="Enter your password"
                 value={value}
@@ -127,9 +163,9 @@ const LoginForm = () => {
                   }
                 }}
                 error={errors.password?.message}
-                textContentType="password"
+                textContentType={autofillEnabled ? "password" : "none"}
                 autoCorrect={false}
-                autoComplete="password"
+                autoComplete={autofillEnabled ? "password" : "off"}
                 secureTextEntry={true}
               />
             )}
@@ -139,7 +175,9 @@ const LoginForm = () => {
           <Button
             text="Log in"
             disabled={!isDirty || isPending || !isValid}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => {
+              handleSubmit(onSubmit)();
+            }}
           />
           <Button
             text="Forgot password?"
